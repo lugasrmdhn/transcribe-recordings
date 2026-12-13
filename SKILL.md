@@ -6,6 +6,12 @@
 
 - For local work, inspect the recording's duration and the CPU and memory limits reported by exec. Compressed file size does not bound decoded audio or feature-extraction memory. Even an iterator that yields transcript segments can preprocess the entire recording first.
 
+## House adaptation — how lugas works
+
+- On this VM the working route is faster-whisper in `~/workspace/whisper-venv`: feed audio as numpy arrays via the `wave` module — `soundfile` is NOT installed in that venv. The bundled helper's example model path (~/workspace/models/whisper-small) does not exist here; check which model is actually installed before running, and don't download one silently.
+- All scratch and output under ~/workspace, never /tmp (512 MB tmpfs). One transcription at a time — the VM has 1.5 shared CPU and 6 GB RAM.
+- House use: transcription is the verification instrument. When checking a finished video, transcribe the FINAL rendered file (not the source voice track) and compare against the script — that is the PARENT_VERIFY discipline lugas enforces after repeated cut-narration defects.
+
 ## Transcribe locally
 
 - Use the bundled helper with an installed local CTranslate2 model, FFmpeg, and a Python environment containing NumPy and faster-whisper. It loads one model with one CPU worker and transcribes 60-second chunks with two seconds of overlapping audio on each side. It matches shared words when joining chunks and flags conflicting boundaries. It does not download models, install dependencies, or write intermediate audio files.
